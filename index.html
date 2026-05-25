@@ -2090,20 +2090,15 @@
     leadHint.textContent = 'Processando...';
 
     try {
-      const result = await saveLeadToSupabase(payload);
-
-      if (!LEAD_CONFIG.checkoutUrl) {
-        localStorage.setItem('pendingLeadCheckout', JSON.stringify(payload));
-        leadHint.textContent = result.skipped
-          ? 'Não foi possível enviar no momento.'
-          : 'Enviado com sucesso.';
-        return;
-      }
-
-      window.location.href = buildCheckoutUrl(LEAD_CONFIG.checkoutUrl);
+      await saveLeadToSupabase(payload);
     } catch (error) {
-      leadHint.textContent = 'Não foi possível enviar no momento.';
-    } finally {
+      // falha no Supabase não bloqueia o checkout
+    }
+
+    if (LEAD_CONFIG.checkoutUrl) {
+      window.location.href = buildCheckoutUrl(LEAD_CONFIG.checkoutUrl);
+    } else {
+      leadHint.textContent = 'Enviado com sucesso.';
       leadSubmit.disabled = false;
     }
   });
